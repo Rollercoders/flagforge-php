@@ -95,7 +95,8 @@ class FlagForgeClient
 
         if ($response['status'] < 200 || $response['status'] >= 300) {
             throw new FlagForgeException(
-                'FlagForge HTTP error: status ' . $response['status']
+                'FlagForge HTTP error: status ' . $response['status'],
+                $response['status']
             );
         }
 

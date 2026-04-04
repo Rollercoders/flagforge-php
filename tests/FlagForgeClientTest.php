@@ -158,9 +158,13 @@ class FlagForgeClientTest extends TestCase
 
         $client = new FlagForgeClient(['host' => 'https://flagforge.example.com', 'api_key' => 'ff_test'], $mockCurl);
 
-        $this->expectException(\FlagForge\FlagForgeException::class);
-        $this->expectExceptionMessageMatches('/status 401/');
-        $client->isEnabled('some-flag', []);
+        try {
+            $client->isEnabled('some-flag', []);
+            $this->fail('Expected FlagForgeException not thrown');
+        } catch (\FlagForge\FlagForgeException $e) {
+            $this->assertStringContainsString('status 401', $e->getMessage());
+            $this->assertSame(401, $e->getHttpStatusCode());
+        }
     }
 
     public function testIsEnabledThrowsOnInvalidJson(): void

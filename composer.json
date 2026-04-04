@@ -3,6 +3,7 @@
   "description": "PHP client for FlagForge feature flagging",
   "type": "library",
   "license": "MIT",
+  "keywords": ["feature-flags", "flagforge", "sdk", "feature-toggles"],
   "require": {
     "php": ">=8.1",
     "ext-curl": "*"
