@@ -189,4 +189,17 @@ class FlagForgeClientTest extends TestCase
 
         $this->assertFalse($result);
     }
+
+    public function testIsEnabledSafeReturnsFalseOnInvalidJson(): void
+    {
+        $mockCurl = fn(string $url, array $headers, string $body): array => [
+            'body'   => 'not-valid-json',
+            'status' => 200,
+        ];
+
+        $client = new FlagForgeClient(['host' => 'https://flagforge.example.com', 'api_key' => 'ff_test'], $mockCurl);
+        $result = $client->isEnabledSafe('some-flag', []);
+
+        $this->assertFalse($result);
+    }
 }
