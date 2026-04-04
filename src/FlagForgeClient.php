@@ -46,6 +46,20 @@ class FlagForgeClient
     }
 
     /**
+     * Come isEnabled ma restituisce false invece di lanciare eccezioni.
+     *
+     * @param array{userId?: string, attributes?: array<string, mixed>} $context
+     */
+    public function isEnabledSafe(string $flag, array $context = []): bool
+    {
+        try {
+            return $this->isEnabled($flag, $context);
+        } catch (FlagForgeException) {
+            return false;
+        }
+    }
+
+    /**
      * @param string[] $flags
      * @param array{userId?: string, attributes?: array<string, mixed>} $context
      * @return array<string, bool>
