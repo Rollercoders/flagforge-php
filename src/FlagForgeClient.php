@@ -69,6 +69,11 @@ class FlagForgeClient
     {
         return function (string $url, array $headers, string $body): array {
             $ch = curl_init($url);
+
+            if ($ch === false) {
+                throw new FlagForgeException('FlagForge failed to initialize cURL');
+            }
+
             curl_setopt_array($ch, [
                 CURLOPT_POST           => true,
                 CURLOPT_POSTFIELDS     => $body,

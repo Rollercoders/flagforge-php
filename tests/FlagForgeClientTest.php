@@ -57,4 +57,31 @@ class FlagForgeClientTest extends TestCase
         $this->expectExceptionMessageMatches('/status 500/');
         $client->evaluateAll();
     }
+
+    public function testEvaluateAllThrowsOnInvalidJson(): void
+    {
+        $mockCurl = fn(string $url, array $headers, string $body): array => [
+            'body'   => 'not-valid-json',
+            'status' => 200,
+        ];
+
+        $client = new FlagForgeClient(['host' => 'https://flagforge.example.com', 'api_key' => 'ff_test'], $mockCurl);
+
+        $this->expectException(\FlagForge\FlagForgeException::class);
+        $this->expectExceptionMessageMatches('/invalid JSON/');
+        $client->evaluateAll();
+    }
+
+    public function testEvaluateAllThrowsOnCurlError(): void
+    {
+        $mockCurl = function (string $url, array $headers, string $body): array {
+            throw new \FlagForge\FlagForgeException('FlagForge cURL error: connection refused');
+        };
+
+        $client = new FlagForgeClient(['host' => 'https://flagforge.example.com', 'api_key' => 'ff_test'], $mockCurl);
+
+        $this->expectException(\FlagForge\FlagForgeException::class);
+        $this->expectExceptionMessageMatches('/cURL error/');
+        $client->evaluateAll();
+    }
 }
