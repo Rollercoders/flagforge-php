@@ -111,6 +111,19 @@ class FlagForgeClientTest extends TestCase
         $this->assertFalse($result);
     }
 
+    public function testIsEnabledReturnsFalseForMissingFlag(): void
+    {
+        $mockCurl = fn(string $url, array $headers, string $body): array => [
+            'body'   => json_encode(['other-flag' => true]),
+            'status' => 200,
+        ];
+
+        $client = new FlagForgeClient(['host' => 'https://flagforge.example.com', 'api_key' => 'ff_test'], $mockCurl);
+        $result = $client->isEnabled('missing-flag', []);
+
+        $this->assertFalse($result);
+    }
+
     public function testEvaluateManyReturnsSubsetOfFlags(): void
     {
         $mockCurl = fn(string $url, array $headers, string $body): array => [
