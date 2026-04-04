@@ -23,6 +23,7 @@ class FlagForgeClientTest extends TestCase
     {
         $mockCurl = function (string $url, array $headers, string $body): array {
             $this->assertStringEndsWith('/api/evaluate/all', $url);
+            $this->assertContains('Content-Type: application/json', $headers);
             $this->assertContains('Authorization: Bearer ff_test', $headers);
             $decoded = json_decode($body, true);
             $this->assertSame('user-123', $decoded['userId']);
@@ -41,5 +42,19 @@ class FlagForgeClientTest extends TestCase
         $result = $client->evaluateAll(['userId' => 'user-123']);
 
         $this->assertSame(['flag-a' => true, 'flag-b' => false], $result);
+    }
+
+    public function testEvaluateAllThrowsOnHttpError(): void
+    {
+        $mockCurl = fn(string $url, array $headers, string $body): array => [
+            'body'   => '',
+            'status' => 500,
+        ];
+
+        $client = new FlagForgeClient(['host' => 'https://flagforge.example.com', 'api_key' => 'ff_test'], $mockCurl);
+
+        $this->expectException(\FlagForge\FlagForgeException::class);
+        $this->expectExceptionMessageMatches('/status 500/');
+        $client->evaluateAll();
     }
 }

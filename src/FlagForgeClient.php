@@ -44,6 +44,10 @@ class FlagForgeClient
         ];
         $body    = json_encode($context);
 
+        if ($body === false) {
+            throw new FlagForgeException('FlagForge failed to encode context: ' . json_last_error_msg());
+        }
+
         $response = ($this->curlHandler)($url, $headers, $body);
 
         if ($response['status'] < 200 || $response['status'] >= 300) {
