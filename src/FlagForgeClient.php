@@ -34,6 +34,35 @@ class FlagForgeClient
         return $this->request($context);
     }
 
+    /**
+     * @param array{userId?: string, attributes?: array<string, mixed>} $context
+     * @throws FlagForgeException
+     */
+    public function isEnabled(string $flag, array $context = []): bool
+    {
+        $all = $this->request($context);
+
+        return (bool) ($all[$flag] ?? false);
+    }
+
+    /**
+     * @param string[] $flags
+     * @param array{userId?: string, attributes?: array<string, mixed>} $context
+     * @return array<string, bool>
+     * @throws FlagForgeException
+     */
+    public function evaluateMany(array $flags, array $context = []): array
+    {
+        $all = $this->request($context);
+
+        $result = [];
+        foreach ($flags as $flag) {
+            $result[$flag] = (bool) ($all[$flag] ?? false);
+        }
+
+        return $result;
+    }
+
     /** @param array<string, mixed> $context */
     private function request(array $context): array
     {

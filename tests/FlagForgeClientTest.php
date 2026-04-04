@@ -84,4 +84,43 @@ class FlagForgeClientTest extends TestCase
         $this->expectExceptionMessageMatches('/cURL error/');
         $client->evaluateAll();
     }
+
+    public function testIsEnabledReturnsTrueForEnabledFlag(): void
+    {
+        $mockCurl = fn(string $url, array $headers, string $body): array => [
+            'body'   => json_encode(['new-dashboard' => true, 'other-flag' => false]),
+            'status' => 200,
+        ];
+
+        $client = new FlagForgeClient(['host' => 'https://flagforge.example.com', 'api_key' => 'ff_test'], $mockCurl);
+        $result = $client->isEnabled('new-dashboard', ['userId' => 'user-123']);
+
+        $this->assertTrue($result);
+    }
+
+    public function testIsEnabledReturnsFalseForDisabledFlag(): void
+    {
+        $mockCurl = fn(string $url, array $headers, string $body): array => [
+            'body'   => json_encode(['new-dashboard' => false]),
+            'status' => 200,
+        ];
+
+        $client = new FlagForgeClient(['host' => 'https://flagforge.example.com', 'api_key' => 'ff_test'], $mockCurl);
+        $result = $client->isEnabled('new-dashboard', []);
+
+        $this->assertFalse($result);
+    }
+
+    public function testEvaluateManyReturnsSubsetOfFlags(): void
+    {
+        $mockCurl = fn(string $url, array $headers, string $body): array => [
+            'body'   => json_encode(['flag-a' => true, 'flag-b' => false, 'flag-c' => true]),
+            'status' => 200,
+        ];
+
+        $client = new FlagForgeClient(['host' => 'https://flagforge.example.com', 'api_key' => 'ff_test'], $mockCurl);
+        $result = $client->evaluateMany(['flag-a', 'flag-b'], ['userId' => 'user-123']);
+
+        $this->assertSame(['flag-a' => true, 'flag-b' => false], $result);
+    }
 }
