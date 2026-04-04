@@ -18,4 +18,28 @@ class FlagForgeClientTest extends TestCase
 
         $this->assertInstanceOf(FlagForgeClient::class, $client);
     }
+
+    public function testEvaluateAllReturnsFlags(): void
+    {
+        $mockCurl = function (string $url, array $headers, string $body): array {
+            $this->assertStringEndsWith('/api/evaluate/all', $url);
+            $this->assertContains('Authorization: Bearer ff_test', $headers);
+            $decoded = json_decode($body, true);
+            $this->assertSame('user-123', $decoded['userId']);
+
+            return [
+                'body'   => json_encode(['flag-a' => true, 'flag-b' => false]),
+                'status' => 200,
+            ];
+        };
+
+        $client = new FlagForgeClient([
+            'host'    => 'https://flagforge.example.com',
+            'api_key' => 'ff_test',
+        ], $mockCurl);
+
+        $result = $client->evaluateAll(['userId' => 'user-123']);
+
+        $this->assertSame(['flag-a' => true, 'flag-b' => false], $result);
+    }
 }
