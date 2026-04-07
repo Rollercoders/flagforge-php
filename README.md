@@ -2,15 +2,15 @@
 
 PHP client for [FlagForge](https://flagforge.dev) feature flags. Zero external dependencies, uses cURL.
 
-## Installazione
+## Installation
 
 ```bash
 composer require flagforge/flagforge-php
 ```
 
-## Utilizzo
+## Usage
 
-### Inizializzazione
+### Initialization
 
 ```php
 use FlagForge\FlagForgeClient;
@@ -18,13 +18,13 @@ use FlagForge\FlagForgeClient;
 $client = new FlagForgeClient([
     'host'    => 'https://flagforge.myapp.com',
     'api_key' => 'ff_xxxx',
-    'timeout' => 5, // opzionale, default 5 secondi
+    'timeout' => 5, // optional, default 5 seconds
 ]);
 ```
 
 ### isEnabled
 
-Verifica se un feature flag è abilitato per un utente con attributi opzionali. Lancia `FlagForgeException` in caso di errore.
+Checks whether a feature flag is enabled for a user with optional attributes. Throws `FlagForgeException` on error.
 
 ```php
 $enabled = $client->isEnabled('new-dashboard', [
@@ -33,25 +33,25 @@ $enabled = $client->isEnabled('new-dashboard', [
 ]);
 
 if ($enabled) {
-    // mostra la nuova dashboard
+    // show the new dashboard
 }
 ```
 
 ### isEnabledSafe
 
-Come `isEnabled`, ma restituisce `false` invece di lanciare un'eccezione in caso di errore.
+Like `isEnabled`, but returns `false` instead of throwing an exception on error.
 
 ```php
 $enabled = $client->isEnabledSafe('new-dashboard', ['userId' => 'user-123']);
 
 if ($enabled) {
-    // mostra la nuova dashboard
+    // show the new dashboard
 }
 ```
 
 ### evaluateMany
 
-Valuta più flag contemporaneamente per un utente. Restituisce un array associativo `flag => bool`.
+Evaluates multiple flags at once for a user. Returns an associative array `flag => bool`.
 
 ```php
 $results = $client->evaluateMany(['flag-a', 'flag-b'], ['userId' => 'user-123']);
@@ -64,7 +64,7 @@ foreach ($results as $flag => $enabled) {
 
 ### evaluateAll
 
-Valuta tutti i flag disponibili per un utente. Restituisce un array associativo `flag => bool`.
+Evaluates all available flags for a user. Returns an associative array `flag => bool`.
 
 ```php
 $results = $client->evaluateAll(['userId' => 'user-123']);
@@ -74,15 +74,15 @@ foreach ($results as $flag => $enabled) {
 }
 ```
 
-## Gestione errori
+## Error handling
 
-La classe `FlagForge\FlagForgeException` viene lanciata da `isEnabled` e `evaluateMany`/`evaluateAll` nei seguenti casi:
+`FlagForge\FlagForgeException` is thrown by `isEnabled` and `evaluateMany`/`evaluateAll` in the following cases:
 
-- Errore di connessione (cURL)
-- Risposta HTTP non valida dal server
-- Risposta JSON malformata
+- Connection error (cURL)
+- Invalid HTTP response from the server
+- Malformed JSON response
 
-Usa `isEnabledSafe` per evitare eccezioni nei punti critici dell'applicazione:
+Use `isEnabledSafe` to avoid exceptions in critical parts of your application:
 
 ```php
 use FlagForge\FlagForgeException;
@@ -90,13 +90,13 @@ use FlagForge\FlagForgeException;
 try {
     $enabled = $client->isEnabled('new-dashboard', ['userId' => 'user-123']);
 } catch (FlagForgeException $e) {
-    // gestisci l'errore
+    // handle the error
     error_log('FlagForge error: ' . $e->getMessage());
     $enabled = false;
 }
 ```
 
-## Requisiti
+## Requirements
 
 - PHP 8.1+
 - ext-curl
