@@ -4,6 +4,17 @@
   "type": "library",
   "license": "MIT",
   "keywords": ["feature-flags", "flagforge", "sdk", "feature-toggles"],
+  "homepage": "https://github.com/Rollercoders/flagforge-php",
+  "authors": [
+    {
+      "name": "Alessandro Defendenti",
+      "email": "adefendenti@ittweb.net"
+    }
+  ],
+  "support": {
+    "issues": "https://github.com/Rollercoders/flagforge-php/issues",
+    "source": "https://github.com/Rollercoders/flagforge-php"
+  },
   "require": {
     "php": ">=8.1",
     "ext-curl": "*"
@@ -16,5 +27,8 @@
   },
   "autoload-dev": {
     "psr-4": { "FlagForge\\Tests\\": "tests/" }
+  },
+  "scripts": {
+    "test": "phpunit"
   }
 }
