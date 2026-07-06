@@ -5,7 +5,7 @@ PHP client for [FlagForge](https://flagforge.dev) feature flags. Zero external d
 ## Installation
 
 ```bash
-composer require flagforge/flagforge-php
+composer require rollercoders/flagforge-php
 ```
 
 ## Usage
