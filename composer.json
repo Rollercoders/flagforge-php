@@ -1,5 +1,5 @@
 {
-  "name": "flagforge/flagforge-php",
+  "name": "rollercoders/flagforge-php",
   "description": "PHP client for FlagForge feature flagging",
   "type": "library",
   "license": "MIT",
